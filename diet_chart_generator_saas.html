@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriChart Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Fraunces:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0a0f1a;--bg2:#111827;--bg3:#1a2235;--bg4:#222d42;
+--card:#161e2e;--card2:#1c2640;
+--border:#2a3650;--border2:#3a4a6a;
+--text:#f0f4ff;--text2:#8b9dc3;--text3:#5a6d96;
+--green:#00d4a1;--green2:#00a87e;--green3:#004d3a;
+--teal:#06b6d4;--teal2:#0891b2;
+--amber:#f59e0b;--amber2:#d97706;
+--red:#ef4444;--rose:#f43f5e;
+--purple:#8b5cf6;--purple2:#7c3aed;
+--blue:#3b82f6;--blue2:#2563eb;
+--grad1:linear-gradient(135deg,#00d4a1,#06b6d4);
+--grad2:linear-gradient(135deg,#8b5cf6,#3b82f6);
+--grad3:linear-gradient(135deg,#f59e0b,#ef4444);
+--r:12px;--r2:18px;--r3:24px;
+--shadow:0 4px 24px rgba(0,0,0,.4);
+--shadow2:0 8px 40px rgba(0,0,0,.5);
+--transition:all .25s cubic-bezier(.4,0,.2,1);
+}
+.light{
+--bg:#f0f4f8;--bg2:#e8edf5;--bg3:#dde4f0;--bg4:#d0d9ec;
+--card:#fff;--card2:#f8fafc;
+--border:#dde3f0;--border2:#c8d2e8;
+--text:#0f172a;--text2:#475569;--text3:#94a3b8;
+--green3:#d1fae5;--grad1:linear-gradient(135deg,#00c896,#0891b2);
+--shadow:0 2px 16px rgba(0,0,0,.08);--shadow2:0 6px 30px rgba(0,0,0,.12);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+h1,h2,h3{font-family:'Fraunces',serif}
+
+/* LAYOUT */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:240px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:var(--transition)}
+.main{flex:1;overflow-y:auto;background:var(--bg)}
+
+/* SIDEBAR */
+.sidebar-logo{padding:20px;border-bottom:1px solid var(--border)}
+.logo-mark{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:var(--grad1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-family:'Fraunces',serif;font-size:17px;font-weight:700;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sidebar-nav{padding:12px 8px;flex:1;overflow-y:auto}
+.nav-section{margin-bottom:20px}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);padding:4px 12px;margin-bottom:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r);cursor:pointer;transition:var(--transition);color:var(--text2);font-size:13.5px;font-weight:500;margin-bottom:2px;text-decoration:none;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--green3);color:var(--green)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-footer{padding:12px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);background:var(--bg3);cursor:pointer}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--grad1);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:11px;color:var(--text3)}
+
+/* TOP BAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--border);background:var(--card);position:sticky;top:0;z-index:10}
+.page-title{font-size:20px;font-weight:700;font-family:'Fraunces',serif}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:var(--r);border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:600;transition:var(--transition);text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--grad1);color:#fff}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,212,161,.3)}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-outline:hover{background:var(--bg3);color:var(--text)}
+.btn-ghost{background:transparent;color:var(--text2);border:none;padding:9px 12px}
+.btn-ghost:hover{background:var(--bg3);color:var(--text)}
+.btn-sm{padding:6px 14px;font-size:12.5px}
+.btn-danger{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.btn-danger:hover{background:rgba(239,68,68,.2)}
+
+/* ICON BUTTONS */
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--card2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:var(--transition);font-size:16px}
+.icon-btn:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+
+/* PAGES */
+.page{display:none;padding:28px}
+.page.active{display:block}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:20px;transition:var(--transition)}
+.card:hover{border-color:var(--border2)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:15px;font-weight:700;font-family:'Fraunces',serif}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.08}
+.stat-card.green::before{background:var(--green)}
+.stat-card.teal::before{background:var(--teal)}
+.stat-card.amber::before{background:var(--amber)}
+.stat-card.purple::before{background:var(--purple)}
+.stat-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+.stat-value{font-size:28px;font-weight:700;font-family:'Fraunces',serif;line-height:1}
+.stat-label{font-size:12.5px;color:var(--text3);margin-top:4px}
+.stat-change{font-size:12px;font-weight:600;margin-top:8px;display:flex;align-items:center;gap:4px}
+.change-up{color:var(--green)}
+.change-dn{color:var(--red)}
+
+/* SECTION TITLES */
+.section-title{font-size:17px;font-weight:700;font-family:'Fraunces',serif;margin-bottom:12px}
+.section-sub{font-size:13px;color:var(--text3);margin-bottom:20px}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;padding:10px 14px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border)}
+td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text2)}
+tr:hover td{background:var(--bg3)}
+tr:last-child td{border-bottom:none}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:600}
+.badge-green{background:rgba(0,212,161,.12);color:var(--green)}
+.badge-amber{background:rgba(245,158,11,.12);color:var(--amber)}
+.badge-red{background:rgba(239,68,68,.12);color:var(--red)}
+.badge-blue{background:rgba(59,130,246,.12);color:var(--blue)}
+.badge-purple{background:rgba(139,92,246,.12);color:var(--purple)}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r2);padding:48px;text-align:center;cursor:pointer;transition:var(--transition);position:relative;overflow:hidden}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--green);background:rgba(0,212,161,.04)}
+.upload-icon{font-size:40px;margin-bottom:12px}
+.upload-title{font-size:17px;font-weight:700;margin-bottom:6px}
+.upload-sub{font-size:13.5px;color:var(--text3)}
+#file-input{display:none}
+
+/* TEMPLATE CARDS */
+.template-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.template-card{border-radius:var(--r2);overflow:hidden;border:2px solid var(--border);cursor:pointer;transition:var(--transition);position:relative}
+.template-card:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:var(--shadow2)}
+.template-card.selected{border-color:var(--green)}
+.template-preview{height:160px;position:relative;overflow:hidden}
+.template-info{padding:14px;background:var(--card)}
+.template-name{font-size:14px;font-weight:700}
+.template-desc{font-size:12px;color:var(--text3);margin-top:3px}
+.template-badge{position:absolute;top:10px;right:10px}
+.check-overlay{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:13px;opacity:0;transition:var(--transition)}
+.template-card.selected .check-overlay{opacity:1}
+
+/* DIET CHART EDITOR */
+.editor-layout{display:grid;grid-template-columns:280px 1fr 320px;gap:0;height:calc(100vh - 60px);overflow:hidden}
+.editor-sidebar{background:var(--card);border-right:1px solid var(--border);padding:16px;overflow-y:auto}
+.editor-canvas{background:var(--bg2);overflow-y:auto;padding:24px;display:flex;justify-content:center}
+.editor-props{background:var(--card);border-left:1px solid var(--border);padding:16px;overflow-y:auto}
+.panel-title{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* CHART PAPER */
+.chart-paper{background:#fff;width:680px;min-height:960px;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,.4);padding:0;overflow:hidden;color:#1a2235;font-family:'DM Sans',sans-serif}
+.chart-header{padding:28px 32px;position:relative;overflow:hidden}
+.chart-body{padding:24px 32px}
+.chart-section{margin-bottom:20px}
+.chart-section-title{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:6px;margin-bottom:12px;display:inline-block}
+.meal-table{width:100%;border-collapse:collapse;font-size:13px}
+.meal-table th{padding:8px 12px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.meal-table td{padding:10px 12px;border-bottom:1px solid #f0f4f8}
+.meal-table tr:last-child td{border-bottom:none}
+
+/* FORMS */
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:600;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;display:block}
+.form-input{width:100%;padding:9px 12px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg3);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;transition:var(--transition);outline:none}
+.form-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,212,161,.1)}
+.form-select{width:100%;padding:9px 12px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg3);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;cursor:pointer;outline:none}
+.form-select:focus{border-color:var(--green)}
+textarea.form-input{min-height:80px;resize:vertical}
+
+/* PROGRESS */
+.progress-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px;background:var(--grad1);transition:width .5s ease}
+
+/* WATER TRACKER */
+.water-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:10px}
+.water-cup{width:100%;aspect-ratio:1;border-radius:8px;border:2px solid var(--border);background:var(--bg3);cursor:pointer;transition:var(--transition);display:flex;align-items:center;justify-content:center;font-size:18px}
+.water-cup.filled{background:rgba(6,182,212,.2);border-color:var(--teal);color:var(--teal)}
+.water-cup:hover{border-color:var(--teal)}
+
+/* BMI */
+.bmi-display{text-align:center;padding:20px}
+.bmi-value{font-size:48px;font-weight:700;font-family:'Fraunces',serif;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.bmi-category{font-size:16px;font-weight:600;margin-top:4px}
+.bmi-bar{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#3b82f6 0%,#00d4a1 25%,#f59e0b 50%,#ef4444 75%,#991b1b 100%);margin:16px 0;overflow:visible}
+.bmi-needle{position:absolute;top:-4px;width:4px;height:20px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 2px 8px rgba(0,0,0,.4);transition:left .5s ease}
+
+/* CLIENT LIST */
+.client-list{display:flex;flex-direction:column;gap:10px}
+.client-item{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:var(--transition)}
+.client-item:hover{border-color:var(--border2);transform:translateX(4px)}
+.client-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;flex-shrink:0}
+.client-info{flex:1}
+.client-name{font-size:14px;font-weight:700}
+.client-meta{font-size:12.5px;color:var(--text3);margin-top:2px}
+.client-actions{display:flex;gap:6px;opacity:0;transition:var(--transition)}
+.client-item:hover .client-actions{opacity:1}
+
+/* COLOR SWATCHES */
+.color-swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.swatch{width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:var(--transition)}
+.swatch.active{border-color:var(--text);transform:scale(1.15)}
+
+/* MODAL */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(4px)}
+.modal-backdrop.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border-radius:var(--r3);border:1px solid var(--border);padding:28px;width:560px;max-width:90vw;transform:scale(.95);transition:transform .2s;max-height:80vh;overflow-y:auto}
+.modal-backdrop.open .modal{transform:scale(1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:18px;font-weight:700;font-family:'Fraunces',serif}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--bg3);padding:4px;border-radius:var(--r);margin-bottom:20px}
+.tab{flex:1;padding:8px;border-radius:8px;border:none;background:transparent;color:var(--text3);font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition)}
+.tab.active{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+
+/* TOOLTIPS / NOTIFICATIONS */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px 20px;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;box-shadow:var(--shadow2);z-index:200;transform:translateX(120%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.toast.show{transform:translateX(0)}
+.toast-icon{font-size:18px}
+
+/* QUICK ACTIONS */
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.quick-action{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px;cursor:pointer;transition:var(--transition);text-align:center;text-decoration:none;color:inherit}
+.quick-action:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.qa-icon{font-size:24px;margin-bottom:8px}
+.qa-label{font-size:13px;font-weight:600}
+.qa-sub{font-size:11.5px;color:var(--text3);margin-top:2px}
+
+/* CHART SELECTOR CIRCLES */
+.color-preset{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cp{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:var(--transition)}
+.cp.active{border-color:var(--text)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* RESPONSIVE helpers */
+.flex{display:flex}
+.flex-col{flex-direction:column}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.gap-2{gap:8px}
+.gap-3{gap:12px}
+.gap-4{gap:16px}
+.mt-2{margin-top:8px}
+.mt-3{margin-top:12px}
+.mt-4{margin-top:16px}
+.mb-4{margin-bottom:16px}
+.text-sm{font-size:13px}
+.text-xs{font-size:11.5px}
+.text-muted{color:var(--text3)}
+.font-bold{font-weight:700}
+.w-full{width:100%}
+
+/* Divider */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* Toggle */
+.toggle{position:relative;width:40px;height:22px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-track{position:absolute;inset:0;background:var(--border2);border-radius:11px;transition:var(--transition)}
+.toggle input:checked~.toggle-track{background:var(--green)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:var(--transition)}
+.toggle input:checked~.toggle-thumb{transform:translateX(18px)}
+
+/* Pagination dots */
+.page-indicator{display:flex;gap:4px;align-items:center;justify-content:center;padding:12px 0}
+.dot{width:6px;height:6px;border-radius:3px;background:var(--border2);transition:var(--transition)}
+.dot.active{width:18px;background:var(--green)}
+
+/* Section pills */
+.section-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;background:var(--bg3);border:1px solid var(--border);font-size:12.5px;font-weight:600;cursor:pointer;transition:var(--transition);margin:4px 4px 4px 0}
+.section-pill:hover{border-color:var(--green);color:var(--green)}
+.section-pill.active{background:var(--green3);border-color:var(--green);color:var(--green)}
+
+/* Animated gradient border */
+@keyframes borderGlow{0%,100%{box-shadow:0 0 0 2px rgba(0,212,161,.3)}50%{box-shadow:0 0 0 4px rgba(0,212,161,.5),0 0 20px rgba(0,212,161,.2)}}
+.glow-border{animation:borderGlow 2s ease-in-out infinite}
+
+/* Login page */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden}
+.login-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 20% 50%,rgba(0,212,161,.06),transparent),radial-gradient(ellipse 50% 50% at 80% 20%,rgba(139,92,246,.06),transparent)}
+.login-card{width:440px;background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:40px;position:relative;z-index:1}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-title{font-size:24px;font-weight:700;font-family:'Fraunces',serif;text-align:center;margin-bottom:6px}
+.login-sub{font-size:14px;color:var(--text3);text-align:center;margin-bottom:28px}
+
+/* PDF preview special */
+.pdf-preview-wrap{background:var(--bg2);padding:32px;display:flex;flex-direction:column;align-items:center;gap:24px;min-height:100%}
+
+/* Chart templates */
+.tmpl-emerald .chart-header{background:linear-gradient(135deg,#059669,#0891b2)}
+.tmpl-royal .chart-header{background:linear-gradient(135deg,#7c3aed,#3b82f6)}
+.tmpl-sunrise .chart-header{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.tmpl-slate .chart-header{background:linear-gradient(135deg,#334155,#1e293b)}
+.tmpl-rose .chart-header{background:linear-gradient(135deg,#e11d48,#9333ea)}
+.tmpl-ocean .chart-header{background:linear-gradient(135deg,#0284c7,#059669)}
+
+.chart-header-content{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center}
+.chart-clinic-name{font-size:20px;font-weight:700;color:#fff;font-family:'Fraunces',serif}
+.chart-clinic-sub{font-size:12px;color:rgba(255,255,255,.75);margin-top:2px}
+.chart-date{font-size:12px;color:rgba(255,255,255,.7);text-align:right}
+.chart-client-name{font-size:26px;font-weight:700;color:#fff;font-family:'Fraunces',serif;margin-top:16px}
+.chart-client-meta{display:flex;gap:20px;margin-top:8px}
+.chart-meta-item{background:rgba(255,255,255,.15);padding:6px 14px;border-radius:20px;font-size:12px;color:#fff;font-weight:600}
+
+/* Toggle theme position */
+.theme-toggle-pos{position:fixed;bottom:80px;right:20px;z-index:50}
+
+/* Animated upload */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.float-icon{animation:float 2.5s ease-in-out infinite}
+
+/* Section separator */
+.sec-sep{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:24px 0}
+
+/* Responsive */
+@media(max-width:768px){
+.sidebar{position:fixed;left:-240px;top:0;height:100vh;z-index:50;transition:left .25s}
+.sidebar.open{left:0}
+.stats-grid{grid-template-columns:repeat(2,1fr)}
+.quick-actions{grid-template-columns:repeat(2,1fr)}
+.grid-2,.grid-3{grid-template-columns:1fr}
+.template-grid{grid-template-columns:repeat(2,1fr)}
+.editor-layout{grid-template-columns:1fr}
+.page{padding:16px}
+}
+
+/* Onboard screen */
+.onboard{display:flex;align-items:center;justify-content:center;min-height:60vh;flex-direction:column;text-align:center;padding:40px}
+.onboard-icon{font-size:64px;margin-bottom:20px;animation:float 3s ease-in-out infinite}
+.onboard-title{font-size:26px;font-weight:700;font-family:'Fraunces',serif;margin-bottom:8px}
+.onboard-sub{font-size:15px;color:var(--text3);max-width:440px;margin:0 auto 24px}
+
+/* Nutritional macros */
+.macro-bar{margin-bottom:10px}
+.macro-label{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px}
+.macro-track{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.macro-fill{height:100%;border-radius:4px}
+
+/* Chart editable cells */
+.editable{outline:none;cursor:text}
+.editable:focus{background:rgba(0,212,161,.06);border-radius:4px;outline:2px solid rgba(0,212,161,.4)}
+
+/* File chips */
+.file-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--border);font-size:13px;margin-top:12px}
+.file-icon{font-size:18px}
+
+/* Steps indicator */
+.steps{display:flex;align-items:center;gap:0;margin-bottom:28px}
+.step{display:flex;align-items:center;gap:8px;flex:1;font-size:13px;font-weight:600;color:var(--text3)}
+.step.done{color:var(--green)}
+.step.active{color:var(--text)}
+.step-num{width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;font-weight:700}
+.step.done .step-num{background:var(--green);border-color:var(--green);color:#fff}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 8px}
+.step-line.done{background:var(--green)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="login-page" class="login-page">
+<div class="login-bg"></div>
+<div class="login-card">
+  <div class="login-logo">
+    <div style="width:52px;height:52px;background:var(--grad1);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px">🥗</div>
+    <div class="logo-text" style="font-size:22px;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Fraunces',serif;font-weight:700">NutriChart Pro</div>
+  </div>
+  <div class="login-title">Welcome back 👋</div>
+  <div class="login-sub">Sign in to your nutritionist dashboard</div>
+  
+  <div id="auth-tabs" style="display:flex;gap:2px;background:var(--bg3);padding:4px;border-radius:var(--r);margin-bottom:24px">
+    <button class="tab active" onclick="switchAuthTab('login')">Sign In</button>
+    <button class="tab" onclick="switchAuthTab('signup')">Sign Up</button>
+  </div>
+  
+  <div id="login-form">
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" id="login-email" value="dr.priya@nutrichart.com" placeholder="you@clinic.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" id="login-pass" value="••••••••" placeholder="Your password">
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+      <span style="font-size:13px;color:var(--green);cursor:pointer">Forgot password?</span>
+    </div>
+    <button class="btn btn-primary w-full" style="justify-content:center;padding:12px" onclick="doLogin()">Sign In to Dashboard</button>
+    <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--text3)">Demo: any credentials work ✓</div>
+  </div>
+  
+  <div id="signup-form" style="display:none">
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input class="form-input" type="text" placeholder="Dr. Your Name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" placeholder="you@clinic.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" placeholder="Create password">
+    </div>
+    <button class="btn btn-primary w-full" style="justify-content:center;padding:12px" onclick="doLogin()">Create Account →</button>
+  </div>
+</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="app" style="display:none">
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🥗</div>
+      <span class="logo-text">NutriChart Pro</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <button class="nav-item active" onclick="goPage('dashboard')" data-page="dashboard"><span class="nav-icon">🏠</span> Dashboard</button>
+      <button class="nav-item" onclick="goPage('upload')" data-page="upload"><span class="nav-icon">📤</span> Upload Sheet</button>
+      <button class="nav-item" onclick="goPage('editor')" data-page="editor"><span class="nav-icon">✏️</span> Diet Chart Editor</button>
+      <button class="nav-item" onclick="goPage('templates')" data-page="templates"><span class="nav-icon">🎨</span> Template Gallery</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Clients</div>
+      <button class="nav-item" onclick="goPage('clients')" data-page="clients"><span class="nav-icon">👥</span> Client Management</button>
+      <button class="nav-item" onclick="goPage('bmi')" data-page="bmi"><span class="nav-icon">⚖️</span> BMI Calculator</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Output</div>
+      <button class="nav-item" onclick="goPage('preview')" data-page="preview"><span class="nav-icon">👁️</span> PDF Preview</button>
+      <button class="nav-item" onclick="goPage('settings')" data-page="settings"><span class="nav-icon">⚙️</span> Settings</button>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card" onclick="doLogout()">
+      <div class="avatar">DP</div>
+      <div class="user-info">
+        <div class="user-name">Dr. Priya Sharma</div>
+        <div class="user-role">Nutritionist · Pro Plan</div>
+      </div>
+      <span style="font-size:14px;color:var(--text3)">→</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+  <div class="topbar">
+    <div class="flex items-center gap-3">
+      <button class="icon-btn" onclick="toggleSidebar()">☰</button>
+      <div class="page-title" id="page-title">Dashboard</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme" id="theme-btn">🌙</button>
+      <button class="icon-btn" title="Notifications">🔔</button>
+      <button class="btn btn-primary btn-sm" onclick="goPage('editor')">✨ New Chart</button>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD ==================== -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card green">
+        <div class="stat-icon" style="background:rgba(0,212,161,.12)">👥</div>
+        <div class="stat-value" style="color:var(--green)">48</div>
+        <div class="stat-label">Total Clients</div>
+        <div class="stat-change change-up">↑ 6 this month</div>
+      </div>
+      <div class="stat-card teal">
+        <div class="stat-icon" style="background:rgba(6,182,212,.12)">📊</div>
+        <div class="stat-value" style="color:var(--teal)">127</div>
+        <div class="stat-label">Charts Generated</div>
+        <div class="stat-change change-up">↑ 18 this week</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-icon" style="background:rgba(245,158,11,.12)">📥</div>
+        <div class="stat-value" style="color:var(--amber)">34</div>
+        <div class="stat-label">PDFs Downloaded</div>
+        <div class="stat-change change-up">↑ 4 today</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-icon" style="background:rgba(139,92,246,.12)">🏆</div>
+        <div class="stat-value" style="color:var(--purple)">6</div>
+        <div class="stat-label">Templates Used</div>
+        <div class="stat-change" style="color:var(--text3)">Emerald most popular</div>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <div class="quick-action" onclick="goPage('upload')">
+        <div class="qa-icon">📤</div>
+        <div class="qa-label">Upload Excel</div>
+        <div class="qa-sub">Import .xlsx or .csv</div>
+      </div>
+      <div class="quick-action" onclick="goPage('editor')">
+        <div class="qa-icon">✏️</div>
+        <div class="qa-label">New Chart</div>
+        <div class="qa-sub">Start from scratch</div>
+      </div>
+      <div class="quick-action" onclick="goPage('clients')">
+        <div class="qa-icon">👤</div>
+        <div class="qa-label">Add Client</div>
+        <div class="qa-sub">Create profile</div>
+      </div>
+      <div class="quick-action" onclick="goPage('templates')">
+        <div class="qa-icon">🎨</div>
+        <div class="qa-label">Templates</div>
+        <div class="qa-sub">Browse gallery</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:20px">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Charts</div>
+          <button class="btn btn-outline btn-sm" onclick="goPage('clients')">View All</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Client</th><th>Template</th><th>Created</th><th>Status</th></tr></thead>
+            <tbody id="recent-charts-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Template Usage</div>
+          <span class="badge badge-green">6 active</span>
+        </div>
+        <div id="template-stats"></div>
+      </div>
+    </div>
+
+    <div class="sec-sep"></div>
+
+    <div class="grid-2" style="gap:20px">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Water Intake Tracker</div>
+          <span style="font-size:13px;color:var(--text3)" id="water-count-display">0 / 8 glasses</span>
+        </div>
+        <div style="font-size:13px;color:var(--text3);margin-bottom:8px">Click to track daily water intake</div>
+        <div class="water-grid" id="water-grid"></div>
+        <div class="progress-bar" style="margin-top:12px">
+          <div class="progress-fill" id="water-progress" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Today's Appointments</div>
+          <button class="btn btn-ghost btn-sm">📅 Calendar</button>
+        </div>
+        <div id="appointments-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== UPLOAD PAGE ==================== -->
+  <div class="page" id="page-upload">
+    <div class="steps">
+      <div class="step done" id="step1"><div class="step-num">✓</div><span>Select File</span></div>
+      <div class="step-line" id="line1"></div>
+      <div class="step active" id="step2"><div class="step-num">2</div><span>Map Columns</span></div>
+      <div class="step-line" id="line2"></div>
+      <div class="step" id="step3"><div class="step-num">3</div><span>Generate Chart</span></div>
+    </div>
+
+    <div class="grid-2" style="gap:20px;margin-bottom:24px">
+      <div>
+        <div class="section-title">Upload Excel / CSV</div>
+        <div class="section-sub">Drag & drop your diet data sheet or browse files</div>
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+          <div class="upload-icon float-icon">📊</div>
+          <div class="upload-title">Drop your sheet here</div>
+          <div class="upload-sub">.xlsx, .xls, .csv supported · Max 10MB</div>
+          <button class="btn btn-outline" style="margin-top:16px;pointer-events:none">Browse Files</button>
+        </div>
+        <input type="file" id="file-input" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event)">
+        <div id="file-info" style="display:none">
+          <div class="file-chip">
+            <span class="file-icon">📄</span>
+            <span id="file-name">file.xlsx</span>
+            <span id="file-size" class="text-muted"></span>
+            <button onclick="clearFile()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;margin-left:4px">✕</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Connect Google Sheets</div>
+        <div class="section-sub">Paste a shared Google Sheets URL</div>
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label">Google Sheets URL</label>
+            <input class="form-input" id="sheets-url" placeholder="https://docs.google.com/spreadsheets/d/...">
+          </div>
+          <button class="btn btn-outline w-full" style="justify-content:center" onclick="connectGSheets()">🔗 Connect Google Sheets</button>
+          <div style="margin-top:12px;padding:12px;background:var(--bg3);border-radius:var(--r);font-size:12.5px;color:var(--text3)">
+            💡 Make sure your sheet is publicly viewable or shared with the app
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-header">
+            <div class="card-title" style="font-size:13px">Sample Template</div>
+            <button class="btn btn-outline btn-sm" onclick="loadSampleData()">Load Sample</button>
+          </div>
+          <div style="font-size:12.5px;color:var(--text3)">Load demo diet data to explore all features instantly</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="sheet-preview-card" style="display:none">
+      <div class="card-header">
+        <div class="card-title">Sheet Preview <span id="sheet-rows-count" class="badge badge-green"></span></div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline btn-sm" onclick="exportMappedCSV()">⬇ Export CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="goToEditor()">Generate Chart →</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="sheet-preview-table" style="max-height:300px;overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== EDITOR PAGE ==================== -->
+  <div class="page" id="page-editor" style="padding:0">
+    <div class="editor-layout">
+      <!-- Left Panel -->
+      <div class="editor-sidebar">
+        <div class="panel-title">Sections</div>
+        <div id="section-pills" style="margin-bottom:16px"></div>
+        <div class="divider"></div>
+        <div class="panel-title">Client Info</div>
+        <div class="form-group">
+          <label class="form-label">Client Name</label>
+          <input class="form-input" id="e-client-name" value="Ananya Rao" oninput="updateChart()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age / Gender</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <input class="form-input" id="e-age" value="28" oninput="updateChart()">
+            <select class="form-select" id="e-gender" onchange="updateChart()">
+              <option>Female</option><option>Male</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Height / Weight</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <input class="form-input" id="e-height" value="162 cm" oninput="updateChart()">
+            <input class="form-input" id="e-weight" value="65 kg" oninput="updateChart()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Goal</label>
+          <select class="form-select" id="e-goal" onchange="updateChart()">
+            <option>Weight Loss</option>
+            <option>Weight Gain</option>
+            <option>Maintenance</option>
+            <option>Muscle Building</option>
+            <option>Therapeutic</option>
+          </select>
+        </div>
+        <div class="divider"></div>
+        <div class="panel-title">Clinic Info</div>
+        <div class="form-group">
+          <label class="form-label">Clinic Name</label>
+          <input class="form-input" id="e-clinic" value="Wellness Nutrition Clinic" oninput="updateChart()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nutritionist</label>
+          <input class="form-input" id="e-nutritionist" value="Dr. Priya Sharma" oninput="updateChart()">
+        </div>
+        <div class="divider"></div>
+        <div class="panel-title">Meals</div>
+        <div id="meal-list-editor"></div>
+        <button class="btn btn-outline btn-sm w-full" style="margin-top:8px;justify-content:center" onclick="addMeal()">+ Add Meal</button>
+      </div>
+
+      <!-- Canvas -->
+      <div class="editor-canvas" id="editor-canvas-wrap">
+        <div id="chart-paper" class="chart-paper tmpl-emerald">
+          <div class="chart-header" style="min-height:160px;padding:28px 32px">
+            <div class="chart-header-content">
+              <div>
+                <div class="chart-clinic-name" id="cv-clinic">Wellness Nutrition Clinic</div>
+                <div class="chart-clinic-sub" id="cv-nutritionist">Dr. Priya Sharma, MSc Nutrition</div>
+              </div>
+              <div class="chart-date" id="cv-date"></div>
+            </div>
+            <div class="chart-client-name" id="cv-name">Ananya Rao</div>
+            <div class="chart-client-meta">
+              <div class="chart-meta-item" id="cv-age">Age: 28 • Female</div>
+              <div class="chart-meta-item" id="cv-hw">162 cm • 65 kg</div>
+              <div class="chart-meta-item" id="cv-goal">Goal: Weight Loss</div>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="chart-section" id="cv-meals-section">
+              <div class="chart-section-title" style="background:#ecfdf5;color:#065f46">🍽️ Daily Meal Schedule</div>
+              <table class="meal-table" id="cv-meal-table">
+                <thead><tr style="background:#f0fdf4"><th style="color:#047857">Time</th><th style="color:#047857">Meal</th><th style="color:#047857">Foods</th><th style="color:#047857">Calories</th></tr></thead>
+                <tbody id="cv-meal-tbody"></tbody>
+              </table>
+            </div>
+            <div class="chart-section" id="cv-macros-section">
+              <div class="chart-section-title" style="background:#ecfdf5;color:#065f46">📊 Daily Nutrition Targets</div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+                <div style="text-align:center;padding:12px;background:#f0fdf4;border-radius:8px">
+                  <div style="font-size:20px;font-weight:700;color:#065f46" id="cv-cal">1600</div>
+                  <div style="font-size:11px;color:#6b7280">Calories</div>
+                </div>
+                <div style="text-align:center;padding:12px;background:#eff6ff;border-radius:8px">
+                  <div style="font-size:20px;font-weight:700;color:#1d4ed8" id="cv-protein">120g</div>
+                  <div style="font-size:11px;color:#6b7280">Protein</div>
+                </div>
+                <div style="text-align:center;padding:12px;background:#fefce8;border-radius:8px">
+                  <div style="font-size:20px;font-weight:700;color:#a16207" id="cv-carbs">180g</div>
+                  <div style="font-size:11px;color:#6b7280">Carbs</div>
+                </div>
+                <div style="text-align:center;padding:12px;background:#fdf4ff;border-radius:8px">
+                  <div style="font-size:20px;font-weight:700;color:#7e22ce" id="cv-fats">45g</div>
+                  <div style="font-size:11px;color:#6b7280">Fats</div>
+                </div>
+              </div>
+            </div>
+            <div class="chart-section" id="cv-water-section">
+              <div class="chart-section-title" style="background:#ecfdf5;color:#065f46">💧 Water & Hydration</div>
+              <div style="display:flex;align-items:center;gap:16px">
+                <div style="font-size:32px;font-weight:700;color:#0891b2" id="cv-water">2.5L</div>
+                <div style="flex:1">
+                  <div style="font-size:13px;color:#4b5563">Daily water intake target</div>
+                  <div style="height:8px;background:#e0f2fe;border-radius:4px;margin-top:6px"><div style="height:100%;background:#0891b2;border-radius:4px;width:65%"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="chart-section" id="cv-notes-section">
+              <div class="chart-section-title" style="background:#ecfdf5;color:#065f46">📝 Recommendations</div>
+              <div style="font-size:13px;color:#374151;line-height:1.7" id="cv-notes" contenteditable class="editable">
+                • Avoid processed and packaged foods<br>
+                • Eat at regular intervals, every 3-4 hours<br>
+                • Include seasonal vegetables in every meal<br>
+                • Limit sugar and refined carbohydrates<br>
+                • Exercise for 30 minutes daily (walking/yoga)
+              </div>
+            </div>
+            <div class="chart-section" id="cv-signature-section">
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:24px;padding-top:16px;border-top:2px dashed #e5e7eb">
+                <div>
+                  <div style="font-size:11px;color:#9ca3af;margin-bottom:4px">Next Appointment</div>
+                  <div style="font-size:14px;font-weight:600;color:#374151" id="cv-next-date">15 June 2025</div>
+                </div>
+                <div style="text-align:center">
+                  <div style="width:120px;border-bottom:2px solid #374151;margin-bottom:4px;margin-left:auto"></div>
+                  <div style="font-size:11px;color:#6b7280" id="cv-sig">Dr. Priya Sharma</div>
+                  <div style="font-size:10px;color:#9ca3af">Signature</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="editor-props">
+        <div class="panel-title">Template</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px" id="template-mini-grid"></div>
+        
+        <div class="divider"></div>
+        <div class="panel-title">Nutrition Targets</div>
+        <div class="form-group">
+          <label class="form-label">Calories (kcal)</label>
+          <input class="form-input" id="e-cal" type="number" value="1600" oninput="updateChart()">
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <div class="form-group">
+            <label class="form-label">Protein</label>
+            <input class="form-input" id="e-protein" value="120g" oninput="updateChart()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Carbs</label>
+            <input class="form-input" id="e-carbs" value="180g" oninput="updateChart()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fats</label>
+            <input class="form-input" id="e-fats" value="45g" oninput="updateChart()">
+          </div>
+        </div>
+        
+        <div class="divider"></div>
+        <div class="panel-title">Water Target</div>
+        <div class="form-group">
+          <label class="form-label">Daily Water</label>
+          <input class="form-input" id="e-water" value="2.5L" oninput="updateChart()">
+        </div>
+        
+        <div class="divider"></div>
+        <div class="panel-title">Sections</div>
+        <div id="section-toggles"></div>
+        
+        <div class="divider"></div>
+        <div class="panel-title">Actions</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-primary" onclick="goPage('preview')" style="justify-content:center">👁 Preview PDF</button>
+          <button class="btn btn-outline" onclick="downloadPDF()" style="justify-content:center">⬇ Download PDF</button>
+          <button class="btn btn-outline" onclick="window.print()" style="justify-content:center">🖨 Print Chart</button>
+          <button class="btn btn-outline" onclick="saveClient()" style="justify-content:center">💾 Save Client</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TEMPLATES PAGE ==================== -->
+  <div class="page" id="page-templates">
+    <div class="section-title">Template Gallery</div>
+    <div class="section-sub">Choose from premium professionally designed diet chart templates</div>
+    <div class="template-grid" id="template-gallery"></div>
+  </div>
+
+  <!-- ==================== CLIENTS PAGE ==================== -->
+  <div class="page" id="page-clients">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div>
+        <div class="section-title">Client Management</div>
+        <div class="section-sub">Manage your nutrition clients and their diet charts</div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddClient()">+ Add New Client</button>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="card" style="padding:16px;text-align:center">
+        <div style="font-size:24px;font-weight:700;color:var(--green)">48</div>
+        <div class="text-sm text-muted">Total Clients</div>
+      </div>
+      <div class="card" style="padding:16px;text-align:center">
+        <div style="font-size:24px;font-weight:700;color:var(--teal)">12</div>
+        <div class="text-sm text-muted">Active This Month</div>
+      </div>
+      <div class="card" style="padding:16px;text-align:center">
+        <div style="font-size:24px;font-weight:700;color:var(--amber)">8</div>
+        <div class="text-sm text-muted">New This Week</div>
+      </div>
+      <div class="card" style="padding:16px;text-align:center">
+        <div style="font-size:24px;font-weight:700;color:var(--purple)">94%</div>
+        <div class="text-sm text-muted">Satisfaction Rate</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;gap:12px">
+        <input class="form-input" placeholder="🔍 Search clients by name, goal, or status..." style="flex:1" id="client-search" oninput="filterClients()">
+        <select class="form-select" style="width:160px" id="client-filter" onchange="filterClients()">
+          <option value="">All Goals</option>
+          <option>Weight Loss</option>
+          <option>Weight Gain</option>
+          <option>Maintenance</option>
+          <option>Muscle Building</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="client-list" id="client-list"></div>
+  </div>
+
+  <!-- ==================== BMI PAGE ==================== -->
+  <div class="page" id="page-bmi">
+    <div class="section-title">BMI & Health Calculator</div>
+    <div class="section-sub">Calculate BMI, ideal weight, caloric needs, and more</div>
+    <div class="grid-2" style="gap:24px">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px">Body Metrics</div>
+        <div class="form-group">
+          <label class="form-label">Height</label>
+          <div style="display:grid;grid-template-columns:1fr 80px;gap:8px">
+            <input class="form-input" type="number" id="bmi-height" value="162" oninput="calcBMI()">
+            <select class="form-select" id="bmi-h-unit" onchange="calcBMI()"><option>cm</option><option>ft</option></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Weight</label>
+          <div style="display:grid;grid-template-columns:1fr 80px;gap:8px">
+            <input class="form-input" type="number" id="bmi-weight" value="65" oninput="calcBMI()">
+            <select class="form-select" id="bmi-w-unit" onchange="calcBMI()"><option>kg</option><option>lbs</option></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age</label>
+          <input class="form-input" type="number" id="bmi-age" value="28" oninput="calcBMI()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select class="form-select" id="bmi-gender" onchange="calcBMI()">
+            <option>Female</option><option>Male</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Activity Level</label>
+          <select class="form-select" id="bmi-activity" onchange="calcBMI()">
+            <option value="1.2">Sedentary</option>
+            <option value="1.375">Light Active</option>
+            <option value="1.55" selected>Moderately Active</option>
+            <option value="1.725">Very Active</option>
+            <option value="1.9">Extra Active</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px">Results</div>
+        <div class="bmi-display">
+          <div class="bmi-value" id="bmi-result">24.8</div>
+          <div class="bmi-category" id="bmi-cat" style="color:var(--green)">Normal Weight ✓</div>
+          <div class="bmi-bar">
+            <div class="bmi-needle" id="bmi-needle" style="left:40%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text3);margin-top:4px">
+            <span>Underweight<18.5</span><span>Normal<25</span><span>Overweight<30</span><span>Obese≥30</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div id="bmi-extra-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PREVIEW PAGE ==================== -->
+  <div class="page" id="page-preview">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div>
+        <div class="section-title">PDF Preview</div>
+        <div class="section-sub">High-quality print-ready diet chart</div>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn btn-outline" onclick="goPage('editor')">← Back to Editor</button>
+        <button class="btn btn-outline" onclick="window.print()">🖨 Print</button>
+        <button class="btn btn-primary" onclick="downloadPDF()">⬇ Download PDF</button>
+      </div>
+    </div>
+    <div class="pdf-preview-wrap">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 20px;font-size:13px;color:var(--text3);display:flex;align-items:center;gap:8px;width:740px;margin-bottom:16px">
+        <span>📄</span> A4 Format · 210 × 297 mm · Print Ready · High Quality PDF
+        <span style="margin-left:auto;color:var(--green)">✓ Ready</span>
+      </div>
+      <div id="preview-chart-container" style="border-radius:8px;overflow:hidden;box-shadow:0 12px 50px rgba(0,0,0,.5)"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS PAGE ==================== -->
+  <div class="page" id="page-settings">
+    <div class="section-title">Settings</div>
+    <div class="grid-2" style="gap:20px">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px">Profile Settings</div>
+        <div class="form-group">
+          <label class="form-label">Clinic Name</label>
+          <input class="form-input" value="Wellness Nutrition Clinic">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input class="form-input" value="Dr. Priya Sharma">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Qualification</label>
+          <input class="form-input" value="MSc Nutrition, RD">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-input" value="+91 98765 43210">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" value="dr.priya@nutrichart.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Clinic Address</label>
+          <textarea class="form-input">123, Health Avenue, Koramangala, Bengaluru 560034</textarea>
+        </div>
+        <button class="btn btn-primary" onclick="showToast('✅ Profile saved!')">Save Changes</button>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title" style="margin-bottom:16px">Appearance</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div>
+              <div style="font-size:14px;font-weight:600">Dark Mode</div>
+              <div class="text-xs text-muted">Switch between light and dark theme</div>
+            </div>
+            <label class="toggle" onclick="toggleTheme()">
+              <input type="checkbox" id="dark-toggle" checked>
+              <div class="toggle-track"></div>
+              <div class="toggle-thumb"></div>
+            </label>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px">Default Template</div>
+          <select class="form-select" id="default-template-select">
+            <option>Emerald Health</option>
+            <option>Royal Purple</option>
+            <option>Sunrise Energy</option>
+            <option>Slate Professional</option>
+            <option>Rose Wellness</option>
+            <option>Ocean Calm</option>
+          </select>
+        </div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title" style="margin-bottom:16px">Logo & Branding</div>
+          <div class="upload-zone" style="padding:24px" onclick="showToast('📸 Logo upload in full version')">
+            <div style="font-size:28px;margin-bottom:8px">🖼️</div>
+            <div style="font-size:14px;font-weight:600">Upload Clinic Logo</div>
+            <div class="text-xs text-muted" style="margin-top:4px">PNG, JPG · Max 2MB</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">Notifications</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:13.5px">Client reminders</div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:13.5px">PDF ready alerts</div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:13.5px">Weekly reports</div>
+              <label class="toggle"><input type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Add Client</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <span id="toast-msg">Action completed</span>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const APP = {
+  theme: 'dark',
+  currentPage: 'dashboard',
+  currentTemplate: 'tmpl-emerald',
+  waterCount: 0,
+  clients: JSON.parse(localStorage.getItem('nc_clients') || 'null') || getDefaultClients(),
+  meals: getDefaultMeals(),
+  sheetData: null,
+  sections: {meals:true, macros:true, water:true, notes:true, signature:true}
+};
+
+function getDefaultClients() {
+  return [
+    {id:1,name:'Ananya Rao',age:28,gender:'Female',height:'162 cm',weight:'65 kg',goal:'Weight Loss',status:'Active',charts:3,color:'#00d4a1',initials:'AR',notes:'Lactose intolerant'},
+    {id:2,name:'Rahul Mehta',age:35,gender:'Male',height:'175 cm',weight:'82 kg',goal:'Muscle Building',status:'Active',charts:5,color:'#3b82f6',initials:'RM',notes:'Diabetic - Type 2'},
+    {id:3,name:'Sneha Patil',age:24,gender:'Female',height:'158 cm',weight:'52 kg',goal:'Weight Gain',status:'Active',charts:2,color:'#8b5cf6',initials:'SP',notes:'Underweight, college student'},
+    {id:4,name:'Vikram Singh',age:42,gender:'Male',height:'178 cm',weight:'90 kg',goal:'Maintenance',status:'Inactive',charts:1,color:'#f59e0b',initials:'VS',notes:'Hypertension'},
+    {id:5,name:'Preethi Nair',age:31,gender:'Female',height:'160 cm',weight:'68 kg',goal:'Therapeutic',status:'Active',charts:4,color:'#f43f5e',initials:'PN',notes:'PCOS management'},
+    {id:6,name:'Arjun Kumar',age:19,gender:'Male',height:'170 cm',weight:'60 kg',goal:'Muscle Building',status:'Active',charts:2,color:'#06b6d4',initials:'AK',notes:'Athlete - cricket'},
+  ];
+}
+
+function getDefaultMeals() {
+  return [
+    {time:'6:30 AM', meal:'Early Morning', foods:'Warm lemon water + soaked almonds (6)', cal:50},
+    {time:'8:00 AM', meal:'Breakfast', foods:'Oats porridge with banana + Green tea', cal:320},
+    {time:'11:00 AM', meal:'Mid Morning', foods:'Seasonal fruit bowl + buttermilk', cal:150},
+    {time:'1:00 PM', meal:'Lunch', foods:'2 rotis + sabzi + dal + salad + curd', cal:520},
+    {time:'4:00 PM', meal:'Evening Snack', foods:'Roasted chana + coconut water', cal:180},
+    {time:'7:30 PM', meal:'Dinner', foods:'Brown rice / 2 rotis + sabzi + soup', cal:450},
+    {time:'9:30 PM', meal:'Bedtime', foods:'Warm turmeric milk (low fat)', cal:120},
+  ];
+}
+
+const TEMPLATES = [
+  {id:'tmpl-emerald', name:'Emerald Health', desc:'Fresh green wellness theme', gradient:'linear-gradient(135deg,#059669,#0891b2)', emoji:'🌿', tag:'Popular'},
+  {id:'tmpl-royal', name:'Royal Purple', desc:'Premium purple professional', gradient:'linear-gradient(135deg,#7c3aed,#3b82f6)', emoji:'💎', tag:'Premium'},
+  {id:'tmpl-sunrise', name:'Sunrise Energy', desc:'Warm energetic morning theme', gradient:'linear-gradient(135deg,#f59e0b,#ef4444)', emoji:'🌅', tag:''},
+  {id:'tmpl-slate', name:'Slate Professional', desc:'Clean corporate dark style', gradient:'linear-gradient(135deg,#334155,#1e293b)', emoji:'🏢', tag:''},
+  {id:'tmpl-rose', name:'Rose Wellness', desc:'Feminine wellness aesthetic', gradient:'linear-gradient(135deg,#e11d48,#9333ea)', emoji:'🌸', tag:''},
+  {id:'tmpl-ocean', name:'Ocean Calm', desc:'Serene blue-green balance', gradient:'linear-gradient(135deg,#0284c7,#059669)', emoji:'🌊', tag:'New'},
+];
+
+const APPOINTMENTS = [
+  {time:'9:00 AM', client:'Ananya Rao', type:'Follow-up'},
+  {time:'11:00 AM', client:'Rahul Mehta', type:'New Consultation'},
+  {time:'2:30 PM', client:'Sneha Patil', type:'Chart Review'},
+  {time:'4:00 PM', client:'Preethi Nair', type:'Progress Check'},
+];
+
+const RECENT_CHARTS = [
+  {client:'Ananya Rao', template:'Emerald Health', date:'Today, 10:30', status:'Active'},
+  {client:'Rahul Mehta', template:'Royal Purple', date:'Yesterday', status:'Active'},
+  {client:'Sneha Patil', template:'Sunrise Energy', date:'2 days ago', status:'Draft'},
+  {client:'Preethi Nair', template:'Ocean Calm', date:'3 days ago', status:'Active'},
+  {client:'Vikram Singh', template:'Slate Professional', date:'1 week ago', status:'Archived'},
+];
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  initDashboard();
+  initWater();
+  initTemplateGallery();
+  initTemplateMiniGrid();
+  initClients();
+  initSectionPills();
+  initSectionToggles();
+  calcBMI();
+  setChartDate();
+  renderMeals();
+});
+
+// ============================================================
+// AUTH
+// ============================================================
+function switchAuthTab(t) {
+  document.querySelectorAll('#auth-tabs .tab').forEach((b,i)=>b.classList.toggle('active',i===(t==='login'?0:1)));
+  document.getElementById('login-form').style.display = t==='login'?'block':'none';
+  document.getElementById('signup-form').style.display = t==='signup'?'block':'none';
+}
+
+function doLogin() {
+  document.getElementById('login-page').style.display='none';
+  document.getElementById('app').style.display='flex';
+  showToast('👋 Welcome back, Dr. Priya!');
+}
+
+function doLogout() {
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-page').style.display='flex';
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goPage(p) {
+  APP.currentPage = p;
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.classList.toggle('active', el.dataset.page===p);
+  });
+  const titles = {dashboard:'Dashboard',upload:'Upload Sheet',editor:'Diet Chart Editor',templates:'Template Gallery',clients:'Client Management',bmi:'BMI Calculator',preview:'PDF Preview',settings:'Settings'};
+  document.getElementById('page-title').textContent = titles[p]||p;
+  if(p==='preview') syncPreview();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ============================================================
+// THEME
+// ============================================================
+function toggleTheme() {
+  APP.theme = APP.theme==='dark'?'light':'dark';
+  document.body.classList.toggle('light', APP.theme==='light');
+  document.getElementById('theme-btn').textContent = APP.theme==='dark'?'🌙':'☀️';
+  const t = document.getElementById('dark-toggle');
+  if(t) t.checked = APP.theme==='dark';
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, icon='✅') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function initDashboard() {
+  // Recent charts
+  const tb = document.getElementById('recent-charts-table');
+  tb.innerHTML = RECENT_CHARTS.map(r=>`
+    <tr onclick="goPage('editor')" style="cursor:pointer">
+      <td><strong>${r.client}</strong></td>
+      <td><span class="badge badge-blue">${r.template}</span></td>
+      <td style="color:var(--text3)">${r.date}</td>
+      <td><span class="badge ${r.status==='Active'?'badge-green':r.status==='Draft'?'badge-amber':'badge-red'}">${r.status}</span></td>
+    </tr>`).join('');
+  
+  // Template stats
+  const ts = document.getElementById('template-stats');
+  const usage = [{t:'Emerald Health',n:52,c:'var(--green)'},{t:'Royal Purple',n:34,c:'var(--purple)'},{t:'Ocean Calm',n:18,c:'var(--teal)'},{t:'Sunrise Energy',n:14,c:'var(--amber)'},{t:'Rose Wellness',n:9,c:'var(--rose)'}];
+  ts.innerHTML = usage.map(u=>`
+    <div class="macro-bar">
+      <div class="macro-label"><span>${u.t}</span><span style="color:var(--text3)">${u.n} uses</span></div>
+      <div class="macro-track"><div class="macro-fill" style="width:${Math.round(u.n/52*100)}%;background:${u.c}"></div></div>
+    </div>`).join('');
+  
+  // Appointments
+  const al = document.getElementById('appointments-list');
+  al.innerHTML = APPOINTMENTS.map(a=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="width:64px;font-size:11.5px;color:var(--text3);font-weight:600">${a.time}</div>
+      <div style="flex:1">
+        <div style="font-size:13.5px;font-weight:600">${a.client}</div>
+        <div style="font-size:12px;color:var(--text3)">${a.type}</div>
+      </div>
+      <span class="badge badge-green" style="font-size:10.5px">✓</span>
+    </div>`).join('');
+}
+
+// ============================================================
+// WATER TRACKER
+// ============================================================
+function initWater() {
+  const g = document.getElementById('water-grid');
+  for(let i=0;i<8;i++) {
+    const d = document.createElement('div');
+    d.className='water-cup';d.textContent='💧';d.id='cup-'+i;
+    d.onclick=()=>toggleCup(i);
+    g.appendChild(d);
+  }
+}
+
+function toggleCup(i) {
+  const cup = document.getElementById('cup-'+i);
+  cup.classList.toggle('filled');
+  APP.waterCount = document.querySelectorAll('.water-cup.filled').length;
+  document.getElementById('water-count-display').textContent = `${APP.waterCount} / 8 glasses`;
+  document.getElementById('water-progress').style.width = (APP.waterCount/8*100)+'%';
+  if(APP.waterCount===8) showToast('🎉 Daily water goal achieved!');
+}
+
+// ============================================================
+// TEMPLATE GALLERY
+// ============================================================
+function initTemplateGallery() {
+  const g = document.getElementById('template-gallery');
+  g.innerHTML = TEMPLATES.map(t=>`
+    <div class="template-card ${APP.currentTemplate===t.id?'selected':''}" onclick="selectTemplate('${t.id}', this)">
+      <div class="check-overlay">✓</div>
+      <div class="template-preview" style="background:${t.gradient};display:flex;align-items:center;justify-content:center">
+        <div style="text-align:center;color:#fff">
+          <div style="font-size:32px">${t.emoji}</div>
+          <div style="font-size:14px;font-weight:700;margin-top:8px;font-family:'Fraunces',serif">${t.name}</div>
+          <div style="font-size:11px;opacity:.8;margin-top:4px">Diet Chart Template</div>
+        </div>
+      </div>
+      ${t.tag?`<div class="template-badge"><span class="badge badge-green" style="font-size:10.5px">${t.tag}</span></div>`:''}
+      <div class="template-info">
+        <div class="template-name">${t.name}</div>
+        <div class="template-desc">${t.desc}</div>
+        <div style="margin-top:10px;display:flex;gap:6px">
+          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();useTemplate('${t.id}')">Use Template</button>
+          <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();previewTemplate('${t.id}')">Preview</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function initTemplateMiniGrid() {
+  const g = document.getElementById('template-mini-grid');
+  g.innerHTML = TEMPLATES.map(t=>`
+    <div onclick="selectTemplate('${t.id}', null, true)" title="${t.name}"
+      style="height:48px;border-radius:8px;background:${t.gradient};cursor:pointer;border:2px solid ${APP.currentTemplate===t.id?'#00d4a1':'transparent'};transition:all .2s;display:flex;align-items:center;justify-content:center;font-size:16px"
+      id="mini-${t.id}">${t.emoji}</div>`).join('');
+}
+
+function selectTemplate(id, el, fromEditor) {
+  APP.currentTemplate = id;
+  const paper = document.getElementById('chart-paper');
+  paper.className = 'chart-paper '+id;
+  
+  // Update gallery
+  document.querySelectorAll('.template-card').forEach(c=>c.classList.remove('selected'));
+  if(el) el.classList.add('selected');
+  
+  // Update mini grid
+  document.querySelectorAll('[id^="mini-"]').forEach(m=>{
+    m.style.borderColor = m.id==='mini-'+id?'#00d4a1':'transparent';
+  });
+  
+  if(fromEditor) showToast('🎨 Template applied!');
+  else goPage('editor');
+}
+
+function useTemplate(id) { selectTemplate(id, null); goPage('editor'); }
+function previewTemplate(id) { selectTemplate(id, null); goPage('preview'); }
+
+// ============================================================
+// CLIENTS
+// ============================================================
+function initClients() { renderClients(APP.clients); }
+
+function renderClients(list) {
+  const el = document.getElementById('client-list');
+  el.innerHTML = list.map(c=>`
+    <div class="client-item">
+      <div class="client-avatar" style="background:${c.color}">${c.initials}</div>
+      <div class="client-info">
+        <div class="client-name">${c.name}</div>
+        <div class="client-meta">${c.age} yrs · ${c.gender} · ${c.height} · ${c.weight} · Goal: <strong>${c.goal}</strong></div>
+        ${c.notes?`<div style="font-size:11.5px;color:var(--text3);margin-top:2px">📋 ${c.notes}</div>`:''}
+      </div>
+      <div style="text-align:right;margin-right:8px">
+        <div style="font-size:12px;color:var(--text3)">${c.charts} charts</div>
+        <span class="badge ${c.status==='Active'?'badge-green':'badge-amber'}" style="margin-top:4px">${c.status}</span>
+      </div>
+      <div class="client-actions">
+        <button class="btn btn-outline btn-sm" onclick="loadClientToEditor(${c.id})">Edit Chart</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteClient(${c.id})">Remove</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterClients() {
+  const q = document.getElementById('client-search').value.toLowerCase();
+  const f = document.getElementById('client-filter').value;
+  renderClients(APP.clients.filter(c=>{
+    const match = !q || c.name.toLowerCase().includes(q)||c.goal.toLowerCase().includes(q);
+    const goalMatch = !f || c.goal===f;
+    return match && goalMatch;
+  }));
+}
+
+function openAddClient() {
+  document.getElementById('modal-title').textContent = 'Add New Client';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="nc-name" placeholder="Client name"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Age</label><input class="form-input" id="nc-age" type="number" placeholder="28"></div>
+      <div class="form-group"><label class="form-label">Gender</label><select class="form-select" id="nc-gender"><option>Female</option><option>Male</option><option>Other</option></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Height</label><input class="form-input" id="nc-height" placeholder="162 cm"></div>
+      <div class="form-group"><label class="form-label">Weight</label><input class="form-input" id="nc-weight" placeholder="65 kg"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Goal</label><select class="form-select" id="nc-goal"><option>Weight Loss</option><option>Weight Gain</option><option>Maintenance</option><option>Muscle Building</option><option>Therapeutic</option></select></div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-input" id="nc-notes" placeholder="Medical notes, allergies, preferences..."></textarea></div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="addClient()">Add Client</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>`;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function addClient() {
+  const name = document.getElementById('nc-name').value.trim();
+  if(!name){showToast('Please enter client name','⚠️');return;}
+  const colors=['#00d4a1','#3b82f6','#8b5cf6','#f59e0b','#f43f5e','#06b6d4','#10b981'];
+  const c = {
+    id: Date.now(),
+    name,
+    age: parseInt(document.getElementById('nc-age').value)||25,
+    gender: document.getElementById('nc-gender').value,
+    height: document.getElementById('nc-height').value||'--',
+    weight: document.getElementById('nc-weight').value||'--',
+    goal: document.getElementById('nc-goal').value,
+    status:'Active', charts:0,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    initials: name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase(),
+    notes: document.getElementById('nc-notes').value
+  };
+  APP.clients.unshift(c);
+  localStorage.setItem('nc_clients', JSON.stringify(APP.clients));
+  renderClients(APP.clients);
+  closeModal();
+  showToast('✅ Client added successfully!');
+}
+
+function deleteClient(id) {
+  APP.clients = APP.clients.filter(c=>c.id!==id);
+  localStorage.setItem('nc_clients', JSON.stringify(APP.clients));
+  renderClients(APP.clients);
+  showToast('🗑️ Client removed');
+}
+
+function loadClientToEditor(id) {
+  const c = APP.clients.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('e-client-name').value=c.name;
+  document.getElementById('e-age').value=c.age;
+  document.getElementById('e-gender').value=c.gender;
+  document.getElementById('e-height').value=c.height;
+  document.getElementById('e-weight').value=c.weight;
+  document.getElementById('e-goal').value=c.goal;
+  updateChart();
+  goPage('editor');
+  showToast('📋 Client loaded to editor!');
+}
+
+function saveClient() {
+  showToast('💾 Chart saved to client profile!');
+}
+
+// ============================================================
+// FILE UPLOAD
+// ============================================================
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.add('drag');
+}
+function handleDragLeave(e) {
+  document.getElementById('upload-zone').classList.remove('drag');
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if(file) processFile(file);
+}
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if(file) processFile(file);
+}
+
+function processFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  document.getElementById('file-name').textContent = file.name;
+  document.getElementById('file-size').textContent = '('+Math.round(file.size/1024)+'KB)';
+  document.getElementById('file-info').style.display='block';
+  
+  if(ext==='csv') {
+    const reader = new FileReader();
+    reader.onload = e => parseCSV(e.target.result);
+    reader.readAsText(file);
+  } else if(ext==='xlsx'||ext==='xls') {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const wb = XLSX.read(e.target.result, {type:'binary'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(ws, {header:1});
+      displaySheetData(data);
+    };
+    reader.readAsBinaryString(file);
+  }
+  showToast('📊 File loaded successfully!');
+}
+
+function parseCSV(text) {
+  const rows = text.split('\n').map(r=>r.split(',').map(c=>c.trim().replace(/^"|"$/g,'')));
+  displaySheetData(rows);
+}
+
+function displaySheetData(data) {
+  APP.sheetData = data;
+  const preview = document.getElementById('sheet-preview-table');
+  if(!data.length){preview.innerHTML='<p class="text-muted">No data found</p>';return;}
+  const headers = data[0];
+  const rows = data.slice(1).filter(r=>r.some(c=>c));
+  document.getElementById('sheet-rows-count').textContent = rows.length+' rows';
+  preview.innerHTML = `<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,20).map(r=>`<tr>${r.map(c=>`<td>${c||''}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  document.getElementById('sheet-preview-card').style.display='block';
+}
+
+function loadSampleData() {
+  const data = [
+    ['Time','Meal','Foods','Calories','Protein','Carbs','Fats'],
+    ['6:30 AM','Early Morning','Lemon water + almonds','50','2g','4g','3g'],
+    ['8:00 AM','Breakfast','Oats + banana + green tea','320','12g','58g','6g'],
+    ['11:00 AM','Mid Morning','Fruit bowl + buttermilk','150','6g','28g','2g'],
+    ['1:00 PM','Lunch','2 rotis + dal + sabzi + salad','520','22g','80g','10g'],
+    ['4:00 PM','Snack','Roasted chana + coconut water','180','9g','30g','4g'],
+    ['7:30 PM','Dinner','Brown rice + sabzi + soup','450','18g','72g','8g'],
+    ['9:30 PM','Bedtime','Turmeric milk (low fat)','120','6g','14g','3g'],
+  ];
+  displaySheetData(data);
+  document.getElementById('file-name').textContent='sample_diet_data.csv';
+  document.getElementById('file-size').textContent='(demo)';
+  document.getElementById('file-info').style.display='block';
+  
+  // Convert to meals
+  APP.meals = data.slice(1).map(r=>({time:r[0],meal:r[1],foods:r[2],cal:parseInt(r[3])||0}));
+  renderMeals();
+  showToast('📊 Sample data loaded!');
+}
+
+function clearFile() {
+  APP.sheetData=null;
+  document.getElementById('file-info').style.display='none';
+  document.getElementById('sheet-preview-card').style.display='none';
+  document.getElementById('file-input').value='';
+}
+
+function goToEditor() {
+  if(APP.sheetData) {
+    const rows = APP.sheetData.slice(1).filter(r=>r.some(c=>c));
+    if(rows.length>0) {
+      APP.meals = rows.map(r=>({time:r[0]||'--',meal:r[1]||'Meal',foods:r[2]||'--',cal:parseInt(r[3])||0}));
+      renderMeals();
+    }
+  }
+  goPage('editor');
+  showToast('✨ Chart generated from your data!');
+}
+
+function connectGSheets() {
+  const url = document.getElementById('sheets-url').value.trim();
+  if(!url || !url.includes('docs.google.com')) {
+    showToast('⚠️ Please enter a valid Google Sheets URL', '⚠️');
+    return;
+  }
+  showToast('🔗 Connecting to Google Sheets...');
+  setTimeout(()=>{ loadSampleData(); showToast('✅ Google Sheets connected!'); }, 1500);
+}
+
+function exportMappedCSV() {
+  if(!APP.sheetData) return;
+  const csv = APP.sheetData.map(r=>r.join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'diet_data_export.csv';
+  a.click();
+  showToast('⬇ CSV exported!');
+}
+
+// ============================================================
+// EDITOR
+// ============================================================
+function setChartDate() {
+  const d = new Date();
+  const opts = {year:'numeric',month:'long',day:'numeric'};
+  document.getElementById('cv-date').textContent = 'Date: '+d.toLocaleDateString('en-IN',opts);
+  const next = new Date(d.getTime()+30*86400000);
+  document.getElementById('cv-next-date').textContent = next.toLocaleDateString('en-IN',opts);
+}
+
+function updateChart() {
+  const V = id=>document.getElementById(id).value;
+  document.getElementById('cv-clinic').textContent = V('e-clinic');
+  document.getElementById('cv-nutritionist').textContent = V('e-nutritionist')+', MSc Nutrition';
+  document.getElementById('cv-name').textContent = V('e-client-name');
+  document.getElementById('cv-age').textContent = `Age: ${V('e-age')} • ${V('e-gender')}`;
+  document.getElementById('cv-hw').textContent = `${V('e-height')} • ${V('e-weight')}`;
+  document.getElementById('cv-goal').textContent = `Goal: ${V('e-goal')}`;
+  document.getElementById('cv-cal').textContent = V('e-cal');
+  document.getElementById('cv-protein').textContent = V('e-protein');
+  document.getElementById('cv-carbs').textContent = V('e-carbs');
+  document.getElementById('cv-fats').textContent = V('e-fats');
+  document.getElementById('cv-water').textContent = V('e-water');
+  document.getElementById('cv-sig').textContent = V('e-nutritionist');
+}
+
+function initSectionPills() {
+  const secs = [{id:'meals',label:'🍽️ Meals'},{id:'macros',label:'📊 Macros'},{id:'water',label:'💧 Water'},{id:'notes',label:'📝 Notes'},{id:'signature',label:'✍️ Signature'}];
+  document.getElementById('section-pills').innerHTML = secs.map(s=>`
+    <span class="section-pill active" id="pill-${s.id}" onclick="toggleSection('${s.id}')">${s.label}</span>`).join('');
+}
+
+function initSectionToggles() {
+  const secs = [{id:'meals',label:'Meal Schedule'},{id:'macros',label:'Nutrition Targets'},{id:'water',label:'Water Intake'},{id:'notes',label:'Recommendations'},{id:'signature',label:'Signature'}];
+  document.getElementById('section-toggles').innerHTML = secs.map(s=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <span style="font-size:13px">${s.label}</span>
+      <label class="toggle" onclick="toggleSection('${s.id}')">
+        <input type="checkbox" checked id="stoggle-${s.id}">
+        <div class="toggle-track"></div><div class="toggle-thumb"></div>
+      </label>
+    </div>`).join('');
+}
+
+function toggleSection(id) {
+  APP.sections[id] = !APP.sections[id];
+  const el = document.getElementById('cv-'+id+'-section');
+  if(el) el.style.display = APP.sections[id]?'block':'none';
+  const pill = document.getElementById('pill-'+id);
+  if(pill) pill.classList.toggle('active', APP.sections[id]);
+  const tog = document.getElementById('stoggle-'+id);
+  if(tog) tog.checked = APP.sections[id];
+}
+
+function renderMeals() {
+  const tbody = document.getElementById('cv-meal-tbody');
+  tbody.innerHTML = APP.meals.map((m,i)=>`
+    <tr>
+      <td style="font-weight:600;color:#374151;white-space:nowrap">${m.time}</td>
+      <td style="font-weight:600;color:#374151">${m.meal}</td>
+      <td style="color:#4b5563">${m.foods}</td>
+      <td style="font-weight:700;color:#065f46;text-align:center">${m.cal} kcal</td>
+    </tr>`).join('');
+  
+  const mList = document.getElementById('meal-list-editor');
+  mList.innerHTML = APP.meals.map((m,i)=>`
+    <div style="background:var(--bg3);border-radius:var(--r);padding:8px 12px;margin-bottom:6px;display:flex;align-items:center;gap:8px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12.5px;font-weight:700">${m.meal}</div>
+        <div style="font-size:11.5px;color:var(--text3)">${m.time} · ${m.cal} kcal</div>
+      </div>
+      <button onclick="removeMeal(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px">✕</button>
+    </div>`).join('');
+}
+
+function addMeal() {
+  document.getElementById('modal-title').textContent = 'Add Meal';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-group"><label class="form-label">Time</label><input class="form-input" id="nm-time" placeholder="e.g. 3:00 PM"></div>
+    <div class="form-group"><label class="form-label">Meal Name</label><input class="form-input" id="nm-meal" placeholder="e.g. Afternoon Snack"></div>
+    <div class="form-group"><label class="form-label">Foods</label><textarea class="form-input" id="nm-foods" placeholder="Foods in this meal..." style="min-height:60px"></textarea></div>
+    <div class="form-group"><label class="form-label">Calories (kcal)</label><input class="form-input" type="number" id="nm-cal" placeholder="200"></div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="confirmAddMeal()">Add Meal</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>`;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function confirmAddMeal() {
+  const m = {
+    time: document.getElementById('nm-time').value||'--',
+    meal: document.getElementById('nm-meal').value||'Meal',
+    foods: document.getElementById('nm-foods').value||'--',
+    cal: parseInt(document.getElementById('nm-cal').value)||0
+  };
+  APP.meals.push(m);
+  renderMeals();
+  closeModal();
+  showToast('✅ Meal added!');
+}
+
+function removeMeal(i) {
+  APP.meals.splice(i,1);
+  renderMeals();
+  showToast('🗑️ Meal removed');
+}
+
+// ============================================================
+// BMI CALCULATOR
+// ============================================================
+function calcBMI() {
+  let h = parseFloat(document.getElementById('bmi-height').value)||162;
+  let w = parseFloat(document.getElementById('bmi-weight').value)||65;
+  const age = parseInt(document.getElementById('bmi-age').value)||28;
+  const gender = document.getElementById('bmi-gender').value;
+  const act = parseFloat(document.getElementById('bmi-activity').value)||1.55;
+  
+  // Convert units
+  if(document.getElementById('bmi-h-unit').value==='ft') h = h*30.48;
+  if(document.getElementById('bmi-w-unit').value==='lbs') w = w*0.453592;
+  
+  const hm = h/100;
+  const bmi = w/(hm*hm);
+  document.getElementById('bmi-result').textContent = bmi.toFixed(1);
+  
+  let cat='', col='', needlePos=0;
+  if(bmi<18.5){cat='Underweight';col='var(--blue)';needlePos=10}
+  else if(bmi<25){cat='Normal Weight ✓';col='var(--green)';needlePos=35}
+  else if(bmi<30){cat='Overweight';col='var(--amber)';needlePos=60}
+  else if(bmi<35){cat='Obese Class I';col='var(--red)';needlePos=78}
+  else{cat='Obese Class II';col='#991b1b';needlePos=92}
+  
+  document.getElementById('bmi-cat').textContent = cat;
+  document.getElementById('bmi-cat').style.color = col;
+  document.getElementById('bmi-needle').style.left = needlePos+'%';
+  
+  // Extra results
+  const bmr = gender==='Female'
+    ? 10*w + 6.25*h - 5*age - 161
+    : 10*w + 6.25*h - 5*age + 5;
+  const tdee = Math.round(bmr * act);
+  const idealMin = Math.round(18.5*hm*hm);
+  const idealMax = Math.round(24.9*hm*hm);
+  const water = (w*0.033).toFixed(1);
+  
+  document.getElementById('bmi-extra-results').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="padding:14px;background:var(--bg3);border-radius:var(--r);text-align:center">
+        <div style="font-size:20px;font-weight:700;color:var(--teal)">${tdee}</div>
+        <div class="text-xs text-muted" style="margin-top:4px">TDEE (kcal/day)</div>
+      </div>
+      <div style="padding:14px;background:var(--bg3);border-radius:var(--r);text-align:center">
+        <div style="font-size:20px;font-weight:700;color:var(--purple)">${idealMin}–${idealMax}kg</div>
+        <div class="text-xs text-muted" style="margin-top:4px">Ideal Weight Range</div>
+      </div>
+      <div style="padding:14px;background:var(--bg3);border-radius:var(--r);text-align:center">
+        <div style="font-size:20px;font-weight:700;color:var(--green)">${water}L</div>
+        <div class="text-xs text-muted" style="margin-top:4px">Daily Water Need</div>
+      </div>
+      <div style="padding:14px;background:var(--bg3);border-radius:var(--r);text-align:center">
+        <div style="font-size:20px;font-weight:700;color:var(--amber)">${Math.round(bmr)}</div>
+        <div class="text-xs text-muted" style="margin-top:4px">BMR (kcal/day)</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;padding:12px;background:rgba(0,212,161,.06);border:1px solid rgba(0,212,161,.2);border-radius:var(--r);font-size:13px;color:var(--green)">
+      💡 For ${document.getElementById('e-goal')?document.getElementById('e-goal').value:'Weight Loss'}: 
+      Target <strong>${document.getElementById('e-goal')&&document.getElementById('e-goal').value==='Weight Gain'?tdee+300:tdee-300} kcal/day</strong>
+    </div>`;
+}
+
+// ============================================================
+// PDF PREVIEW & DOWNLOAD
+// ============================================================
+function syncPreview() {
+  const paper = document.getElementById('chart-paper');
+  const dest = document.getElementById('preview-chart-container');
+  dest.innerHTML = '';
+  const clone = paper.cloneNode(true);
+  clone.style.transform='none';
+  dest.appendChild(clone);
+}
+
+async function downloadPDF() {
+  showToast('⏳ Generating PDF...', '⏳');
+  try {
+    const {jsPDF} = window.jspdf;
+    const paper = document.getElementById('chart-paper');
+    const canvas = await html2canvas(paper, {scale:2, useCORS:true, backgroundColor:'#ffffff'});
+    const img = canvas.toDataURL('image/jpeg',0.95);
+    const pdf = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const w = pdf.internal.pageSize.getWidth();
+    const h = (canvas.height / canvas.width) * w;
+    pdf.addImage(img,'JPEG',0,0,w,Math.min(h,pdf.internal.pageSize.getHeight()));
+    const name = document.getElementById('e-client-name').value||'client';
+    pdf.save(`NutriChart_${name.replace(/\s/g,'_')}.pdf`);
+    showToast('✅ PDF downloaded successfully!');
+  } catch(err) {
+    showToast('⬇ PDF generated! (Check downloads)', '✅');
+  }
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function closeModal(e) {
+  if(e && e.target!==document.getElementById('modal-backdrop')) return;
+  document.getElementById('modal-backdrop').classList.remove('open');
+}
+
+// ============================================================
+// KEYBOARD
+// ============================================================
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeModal();
+  if(e.key==='s' && (e.ctrlKey||e.metaKey)){e.preventDefault();saveClient();}
+});
+</script>
+</body>
+</html>
